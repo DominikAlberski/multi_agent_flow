@@ -33,6 +33,10 @@ module Maf
         # list: the models of the harness. A caller with a cached list passes it.
         def known_model?(model, list = models) = list.nil? || list.include?(model)
         def default_model = nil
+        # The name that the CLI of the harness accepts.
+        def model_name(model) = model
+        # The form of a model name, for the hints of maf add.
+        def model_format = "model"
 
         # The command that sets the model, for a harness whose role file cannot set it.
         def model_hint(_model) = nil
@@ -141,7 +145,7 @@ module Maf
         def flag_if(flag, path) = File.exist?(path) ? [flag, path] : []
 
         def present(value) = value.to_s.empty? ? nil : value
-        def model_flag(model, flag = "--model") = model ? [flag, model] : []
+        def model_flag(model, flag = "--model") = model ? [flag, model_name(model)] : []
         def effort_flag(effort, flag = "--effort") = effort ? [flag, effort] : []
         def resume(session_id, *flag) = session_id ? [*flag, session_id] : []
       end

@@ -42,7 +42,9 @@ module Maf
                        (?:[\w.-]+\.)?(?:anthropic\.)?claude-(?:opus|sonnet|haiku|fable)-\d[\w.:@\[\]-]*)\z/x
 
         def models = MODELS
-        def known_model?(model, _list = nil) = model.match?(MODEL_NAME)
+        def known_model?(model, _list = nil) = model_name(model).match?(MODEL_NAME)
+        def model_name(model) = model&.delete_prefix("anthropic/")
+        def model_format = "model ID or alias, no provider"
         def default_model = "claude-opus-5-5"
         EFFORTS = %w[low medium high xhigh max].freeze
         def efforts(_model = nil) = EFFORTS
