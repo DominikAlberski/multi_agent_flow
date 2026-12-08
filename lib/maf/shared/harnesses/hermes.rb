@@ -54,6 +54,7 @@ module Maf
         ERB
 
         def model_hint(_model) = "hermes model"
+        def model_format = "provider/model"
         EFFORTS = %w[none minimal low medium high xhigh max ultra].freeze
         def efforts(_model = nil) = EFFORTS
         def effort_flag(effort) = super(effort, "--reasoning")

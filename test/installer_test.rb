@@ -392,11 +392,20 @@ class FlowTest < InstallerTestCase
     assert_nil manifest["agents"].first["effort"]
   end
 
-  # A saved level belongs to the saved model.
-  def test_a_new_model_gets_the_role_default
-    flow("--agent", "claude:tester:sonnet", "--effort", "tester=max")
+  def test_a_new_model_keeps_a_level_that_the_harness_lists
+    flow("--agent", "claude:tester:sonnet", "--effort", "tester=medium")
     flow("--agent", "claude:tester:haiku")
-    assert_equal "low", manifest["agents"].first["effort"]
+    assert_equal "medium", manifest["agents"].first["effort"]
+  end
+
+  def test_saves_a_claude_model_without_the_provider_prefix
+    flow("--agent", "claude:tester:anthropic/claude-opus-5-5")
+    assert_equal "claude-opus-5-5", manifest["agents"].first["model"]
+  end
+
+  def test_the_missing_model_hint_names_the_form_for_each_harness
+    out, = flow("--agent", "opencode:backend-developer", "--agent", "hermes:tester")
+    assert_includes out, "--model <role>=<model> (opencode: provider/model; hermes: provider/model)"
   end
 
   # A role gets its default level only from a harness that lists the level.

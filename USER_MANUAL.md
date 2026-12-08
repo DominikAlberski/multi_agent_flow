@@ -188,7 +188,8 @@ Nothing is written.
 Add `--model ROLE=MODEL` to pin a model per role. Use the model name the harness
 CLI accepts:
 
-- Claude Code: a full model ID (e.g., `claude-opus-5-5`) or an alias (`opus`, `sonnet`)
+- Claude Code: a full model ID (e.g., `claude-opus-5-5`) or an alias (`opus`, `sonnet`).
+  Claude Code refuses a provider prefix. maf removes `anthropic/` from a saved or a new name.
 - opencode and Hermes: `provider/model` (e.g., `openrouter/deepseek-v3`)
 
 If you do not pin a model, every `claude` role gets `claude-opus-5-5`.
@@ -222,7 +223,8 @@ for the level after the model. Enter keeps the default of the role.
 maf saves the effort in `.maf/config.json`. A re-run of `maf add` keeps it.
 With an `--agent` of the role, `--effort ROLE=LEVEL` applies only to the agents of that run.
 Without one, it changes the saved agents of the role. `--effort ROLE=` clears the level.
-A new model for a role drops its saved level, and the default of the role applies.
+A new model for a role keeps its saved level if the harness lists the level for that model.
+If not, the default of the role applies.
 `maf start` and `maf prepare` take `--effort LEVEL` for one worker.
 The flag wins over the saved effort. maf warns when the harness does not list a level.
 The opencode TUI has no flag for the level. `maf start opencode ROLE --effort LEVEL` (interactive)

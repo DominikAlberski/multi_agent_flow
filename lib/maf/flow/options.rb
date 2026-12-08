@@ -49,17 +49,17 @@ module Maf
       end
 
       def model_for(agent)
-        agent[:model] || @models[agent[:role]] || agent[:saved_model] || Harness[agent[:harness]]&.default_model
+        model = agent[:model] || @models[agent[:role]] || agent[:saved_model] || Harness[agent[:harness]]&.default_model
+        model_name(agent, model)
       end
 
       # An empty --effort ROLE= clears the level: the harness default applies.
-      # A saved level belongs to the saved model, so a new model gets the role default.
+      # A new model keeps the saved level only if the harness lists the level for it.
       def effort_for(agent)
         flag = effort_flag(agent)
         return (flag unless flag.empty?) if flag
 
-        (agent[:saved_effort] unless model_changed?(agent)) ||
-          Models.default_effort(agent[:harness], @role_efforts[agent[:role]], model_for(agent))
+        saved_effort(agent) || Models.default_effort(agent[:harness], @role_efforts[agent[:role]], model_for(agent))
       end
 
       private
@@ -73,9 +73,21 @@ module Maf
 
       def run_agent?(agent) = agent.key?(:model)
 
+      def saved_effort(agent)
+        saved = agent[:saved_effort]
+        return saved unless saved && model_changed?(agent)
+
+        saved if Models.efforts(agent[:harness], model_for(agent)).to_a.include?(saved)
+      end
+
       def model_changed?(agent)
         chosen = agent[:model] || @models[agent[:role]]
-        chosen && chosen != agent[:saved_model]
+        chosen && model_name(agent, chosen) != model_name(agent, agent[:saved_model])
+      end
+
+      def model_name(agent, model)
+        harness = Harness[agent[:harness]]
+        harness ? harness.model_name(model) : model
       end
 
       def parser

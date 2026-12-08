@@ -21,11 +21,33 @@ module Maf
         def sandbox_project = %w[opencode.json opencode.jsonc .opencode]
       end
 
+      # OpencodeModel finds the model of an opencode run.
+      module OpencodeModel
+        def model_format = "provider/model"
+
+        # The model of a run in the opencode order: --model, the agent file, the project config, the user config.
+        CONFIG_MODEL = /^\s*"model"\s*:\s*"([^"]+)"/
+        AGENT_MODEL = /\A---\n(?:(?!^---$).)*?^model:\s*(\S+)/m
+
+        def configured_model(config)
+          config.model || find(File.join(role_dir, "#{config.role}.md"), AGENT_MODEL) ||
+            config_paths.lazy.filter_map { |path| find(path, CONFIG_MODEL) }.first
+        end
+
+        def config_paths
+          home = File.join(ENV.fetch("XDG_CONFIG_HOME", File.join(Dir.home, ".config")), "opencode")
+          %w[opencode.json opencode.jsonc] + %w[opencode.jsonc opencode.json].map { |name| File.join(home, name) }
+        end
+
+        def find(path, pattern) = File.exist?(path) ? File.read(path)[pattern, 1] : nil
+      end
+
       # opencode. `--agent` loads .opencode/agents/<role>.md. The board-watch
       # plugin in .opencode/plugins/ wakes an idle session. opencode merges the
       # file in OPENCODE_CONFIG with the project's opencode.json.
       class Opencode < Harness::Base
         include OpencodeSandbox
+        include OpencodeModel
 
         def role_dir = ".opencode/agents"
 
@@ -112,22 +134,6 @@ module Maf
 
         # DeepSeek costs twice as much at peak hours.
         def peak_rate?(config) = configured_model(config).to_s.include?("deepseek")
-
-        # The model of a run in the opencode order: --model, the agent file, the project config, the user config.
-        CONFIG_MODEL = /^\s*"model"\s*:\s*"([^"]+)"/
-        AGENT_MODEL = /\A---\n(?:(?!^---$).)*?^model:\s*(\S+)/m
-
-        def configured_model(config)
-          config.model || find(File.join(role_dir, "#{config.role}.md"), AGENT_MODEL) ||
-            config_paths.lazy.filter_map { |path| find(path, CONFIG_MODEL) }.first
-        end
-
-        def config_paths
-          home = File.join(ENV.fetch("XDG_CONFIG_HOME", File.join(Dir.home, ".config")), "opencode")
-          %w[opencode.json opencode.jsonc] + %w[opencode.jsonc opencode.json].map { |name| File.join(home, name) }
-        end
-
-        def find(path, pattern) = File.exist?(path) ? File.read(path)[pattern, 1] : nil
 
         # opencode prints terminal escape codes and can glue two JSON objects
         # onto one line, so the session ID is matched on the start of an event

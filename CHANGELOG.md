@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+- Fixed: Claude Code refused a model name with the `anthropic/` prefix, which older maf docs told
+  users to write (`anthropic/claude-opus-4-6`). The session showed "There's an issue with the
+  selected model". maf now removes the prefix for the claude harness: in `.maf/config.json`, in the
+  role files, and in each `maf start` and dispatched run, also for a config that an older maf wrote.
+- Fixed: `maf add --model ROLE=MODEL` reset the saved effort level of the role to the role default.
+  Now a new model keeps the saved level if the harness lists the level for that model.
+- Changed: the hint for roles without a model shows the model name form of each harness
+  (`provider/model` for opencode and Hermes). Before, it showed `provider/model` for all harnesses.
 - Fixed: in the macOS sandbox, each forked test process of a parallel Rails suite crashed in
   `PG::Connection.connect_start`. On a TCP connection, libpq tries GSSAPI encryption, and the
   Kerberos framework of macOS crashes after a fork. The sandbox now sets `PGGSSENCMODE=disable`,

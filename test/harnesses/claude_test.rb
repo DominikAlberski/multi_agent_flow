@@ -64,6 +64,14 @@ class ClaudeHarnessTest < Minitest::Test
       .each { |name| assert harness.known_model?(name), name }
   end
 
+  # An older maf told users to write anthropic/claude-...; Claude Code rejects that name.
+  def test_drops_the_provider_prefix_of_a_model
+    assert harness.known_model?("anthropic/claude-opus-5-5")
+    assert_includes pairs(harness.build_command(config(model: "anthropic/claude-opus-5-5"), "go", nil)),
+                    ["--model", "claude-opus-5-5"]
+    assert_includes pairs(in_tmpdir { harness.launch("tester", "anthropic/opus") }), ["--model", "opus"]
+  end
+
   # The typo that stopped a tester: every dispatched run failed with unrecognized_model.
   def test_rejects_a_misspelled_family
     refute harness.known_model?("claude-sonet-5-5")

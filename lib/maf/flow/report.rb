@@ -35,11 +35,16 @@ module Maf
       end
 
       def print_missing_models(results)
-        missing = results.reject { |result| result[:model] }.map { |result| "  #{model_hint(result)}" }
+        missing = results.reject { |result| result[:model] }
         return if missing.empty?
 
-        puts "", "No model chosen for these roles. maf leaves the choice to you. Suggestions:", missing,
-             "  Set one with: --model <role>=<provider/model>"
+        puts "", "No model chosen for these roles. maf leaves the choice to you. Suggestions:",
+             missing.map { |result| "  #{model_hint(result)}" },
+             "  Set one with: --model <role>=<model> (#{formats(missing)})"
+      end
+
+      def formats(results)
+        results.map { |r| r[:agent][:harness] }.uniq.map { |h| "#{h}: #{Harness[h]&.model_format}" }.join("; ")
       end
 
       # A dispatched run with an unknown model fails before it reaches the model.
