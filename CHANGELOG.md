@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-08
+
 - Fixed: Claude Code refused a model name with the `anthropic/` prefix, which older maf docs told
   users to write (`anthropic/claude-opus-4-6`). The session showed "There's an issue with the
   selected model". maf now removes the prefix for the claude harness: in `.maf/config.json`, in the
