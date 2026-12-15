@@ -25,6 +25,7 @@ module Maf
     def self.warn_tracked(root) = (warn TRACKED unless new(root, []).tracked.empty?)
 
     def self.after_update(root)
+      Uninstall.clean_legacy(root)
       warn_tracked(root)
       migrate_goals(root)
     end

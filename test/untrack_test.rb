@@ -102,6 +102,13 @@ class UntrackTest < Minitest::Test
     assert_includes out, "Run maf untrack --check"
   end
 
+  def test_update_removes_the_flow_hooks_from_the_project_settings
+    out, = maf("update", "--no-bootstrap")
+
+    assert_includes out, "remove flow hooks from"
+    assert_equal MINE, JSON.parse(read(".claude/settings.json"))["hooks"]
+  end
+
   def test_update_is_quiet_after_untrack
     maf("untrack", "--yes")
     git("commit", "-q", "-m", "untrack")

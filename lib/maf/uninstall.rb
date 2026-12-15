@@ -47,6 +47,16 @@ module Maf
       Maf::Shared::Harness.all.flat_map { |h| h.legacy_cleaners(project) + (legacy_only ? [] : h.cleaners(project)) }
     end
 
+    # The steps of the legacy cleaners. maf update and maf migrate run them.
+    def self.legacy_steps(project) = harness_cleaners(project, legacy_only: true).flat_map(&:steps)
+
+    def self.clean_legacy(project)
+      legacy_steps(project).each do |step|
+        puts "  #{step.label}"
+        step.run
+      end
+    end
+
     # Step is one removal. --check prints the label and runs nothing.
     Step = Struct.new(:label, :work) do
       def run = work.call

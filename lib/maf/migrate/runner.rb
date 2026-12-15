@@ -28,9 +28,14 @@ module Maf
       end
 
       def plan
-        return [] unless Migrate.old_layout?(project)
+        moves = Migrate.old_layout?(project) ? [Moves, Worktrees, Rewrites, RoleFiles] : []
+        moves.flat_map { |planner| planner.new(project).steps } + legacy_steps
+      end
 
-        [Moves, Worktrees, Rewrites, RoleFiles].flat_map { |planner| planner.new(project).steps }
+      # uninstall.rb requires migrate.rb, so the require waits until the plan.
+      def legacy_steps
+        require_relative "../uninstall"
+        Uninstall.legacy_steps(project)
       end
 
       def apply(steps)
