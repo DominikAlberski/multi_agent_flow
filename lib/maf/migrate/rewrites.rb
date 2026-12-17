@@ -3,14 +3,14 @@
 module Maf
   module Migrate
     # Rewrites changes the old paths inside files that stay in place or move.
-    # The files are the taskrc, the worker registry, and the Claude settings.
+    # The files are the taskrc and the worker registry.
     class Rewrites
       def initialize(project)
         @project = File.realpath(project)
       end
 
       def steps
-        [taskrc, workers, claude_settings].compact
+        [taskrc, workers].compact
       end
 
       private
@@ -22,14 +22,6 @@ module Maf
 
       def workers
         rewrite(".maf/coordination/workers.json", [["#{@project}/.worktrees", "#{@project}/.maf/worktrees"]])
-      end
-
-      def claude_settings
-        rewrite(".claude/settings.json", %w[next-task board-watch].map { |name| hook_paths(name) })
-      end
-
-      def hook_paths(name)
-        ["ruby coordination/harness-hooks/#{name}.rb", "ruby .maf/coordination/harness-hooks/#{name}.rb"]
       end
 
       def rewrite(rel, pairs)

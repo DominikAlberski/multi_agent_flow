@@ -41,11 +41,12 @@ class PtyRelayTest < Minitest::Test
   def test_the_relay_passes_term_to_the_command
     reader, writer = IO.pipe
     pid = Process.spawn(*RELAY_ARGS, "sh", "-c", TRAP, in: File::NULL, out: writer).tap { writer.close }
-    sleep(1) && Process.kill("TERM", pid)
+    Timeout.timeout(10) { reader.gets("ready") }
+    Process.kill("TERM", pid)
     assert_equal [7, true], [Process.wait2(pid).last.exitstatus, reader.read.include?("got-term")]
   end
 
-  TRAP = 'trap "echo got-term; exit 7" TERM; while :; do sleep 0.1; done'
+  TRAP = 'trap "echo got-term; exit 7" TERM; echo ready; while :; do sleep 0.1; done'
   RELAY_ARGS = [RbConfig.ruby, "-I", File.expand_path("../lib", __dir__), "-rmaf/setup_agent/pty_relay",
                 "-e", "exit Maf::SetupAgent::PtyRelay.new(ARGV).run"].freeze
 

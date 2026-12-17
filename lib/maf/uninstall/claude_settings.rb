@@ -2,10 +2,12 @@
 
 module Maf
   module Uninstall
-    # Removes the flow hooks from .claude/settings.json. Other hooks and
-    # settings stay. The file goes only if nothing else is left in it.
+    # Removes the flow hooks from .claude/settings.json, with the paths of the
+    # .maf/ layout and of the old root layout. Other hooks and settings stay.
+    # The file goes only if nothing else is left in it.
     class ClaudeSettings
-      COMMANDS = Bootstrap::CLAUDE_HOOKS.map { |_, hook| hook["command"] }.uniq.freeze
+      CURRENT = Bootstrap::CLAUDE_HOOKS.map { |_, hook| hook["command"] }.uniq
+      COMMANDS = (CURRENT + CURRENT.map { |command| command.sub(".maf/coordination/", "coordination/") }).freeze
 
       def initialize(project) = @path = File.join(project, ".claude", "settings.json")
 

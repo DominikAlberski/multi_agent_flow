@@ -97,9 +97,21 @@ class MigrateMovesTest < MigrateTestCase
 
     assert_includes File.read(path(".maf", "coordination", "taskrc")), "data.location=#{@dir}/.maf/coordination/taskdata"
     assert_includes File.read(path(".maf", "coordination", "workers.json")), "#{@dir}/.maf/worktrees/tester-1"
-    settings = File.read(path(".claude", "settings.json"))
-    assert_includes settings, "ruby .maf/coordination/harness-hooks/next-task.rb"
-    refute_includes settings, "ruby coordination/harness-hooks"
+  end
+
+  def test_removes_the_old_flow_hooks_and_keeps_the_other_hooks
+    mine = { "type" => "command", "command" => "mine" }
+    write(".claude/settings.json", JSON.generate("hooks" => { "Stop" => [{ "hooks" => [mine] }] }.merge(OLD_HOOKS["hooks"]) { |_, a, b| a + b }))
+
+    migrate("--yes")
+
+    assert_equal({ "Stop" => [{ "hooks" => [mine] }] }, JSON.parse(File.read(path(".claude", "settings.json")))["hooks"])
+  end
+
+  def test_removes_a_settings_file_with_only_flow_hooks
+    migrate("--yes")
+
+    refute File.exist?(path(".claude", "settings.json"))
   end
 
   def test_moves_the_worktree_with_git_and_writes_its_env_file
@@ -177,12 +189,24 @@ class MigrateSafetyTest < MigrateTestCase
   end
 
   def test_reports_nothing_to_migrate_in_a_new_project
-    FileUtils.rm_rf(%w[coord dispatcher dashboard vault .agent-flow.json coordination].map { |f| path(f) })
+    FileUtils.rm_rf(%w[coord dispatcher dashboard vault .agent-flow.json coordination .claude/settings.json].map { |f| path(f) })
 
     out, status = migrate("--yes")
 
     assert_equal 0, status, out
     assert_includes out, "nothing to migrate"
+  end
+
+  def test_removes_the_flow_hooks_from_a_new_layout_project
+    FileUtils.rm_rf(%w[coord dispatcher dashboard vault .agent-flow.json coordination].map { |f| path(f) })
+    hook = { "type" => "command", "command" => "ruby .maf/coordination/harness-hooks/next-task.rb" }
+    write(".claude/settings.json", JSON.generate("hooks" => { "Stop" => [{ "hooks" => [hook] }] }))
+
+    out, status = migrate("--yes")
+
+    assert_equal 0, status, out
+    assert_includes out, "remove flow hooks from"
+    refute File.exist?(path(".claude", "settings.json"))
   end
 
   def test_a_second_run_finds_nothing_to_migrate
